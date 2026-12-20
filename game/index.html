@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sunfall Skies — 落日群岛穿环</title>
+<style>
+  :root{
+    --ink:#fff7ea; --dim:#ffd9a8; --gold:#ffc84d; --teal:#2ee6c8;
+    --panel:rgba(24,16,38,.72); --panel2:rgba(43,24,52,.82); --line:rgba(255,200,110,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .hidden{display:none!important}
+
+  /* main menu */
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding:0 4vw 4.5vh;background:linear-gradient(180deg,rgba(20,10,40,.18) 0%,rgba(20,10,40,0) 34%,rgba(24,8,34,.55) 78%,rgba(16,6,28,.82) 100%)}
+  #title{text-align:center;margin-bottom:2.2vh;text-shadow:0 3px 26px rgba(0,0,0,.65)}
+  #title .over{letter-spacing:.55em;font-size:clamp(10px,1.3vw,14px);color:var(--dim);text-transform:uppercase}
+  #title h1{margin:.08em 0 0;font-size:clamp(44px,7.5vw,92px);font-weight:800;letter-spacing:.04em;line-height:.98;
+    background:linear-gradient(180deg,#fff3d6 8%,#ffc84d 52%,#ff7a3c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,122,60,.35))}
+  #title .sub{margin-top:.5em;font-size:clamp(12px,1.6vw,17px);color:#ffe9c4;letter-spacing:.18em}
+  #cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;max-width:1060px}
+  .card{pointer-events:auto;cursor:pointer;width:308px;max-width:88vw;text-align:left;color:var(--ink);
+    background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px 14px;backdrop-filter:blur(7px);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .card:hover,.card:focus-visible{transform:translateY(-5px);border-color:var(--gold);
+    box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 0 1px rgba(255,200,77,.35),0 0 34px rgba(255,150,60,.25);outline:none}
+  .card .tag{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.28em;color:var(--teal);text-transform:uppercase}
+  .card h2{margin:6px 0 4px;font-size:24px;letter-spacing:.02em}
+  .card p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#f3ddba;min-height:40px}
+  .card .meta{display:flex;gap:14px;font-size:12.5px;color:var(--dim);border-top:1px dashed rgba(255,200,110,.3);padding-top:9px}
+  .card .meta b{color:#fff;font-size:14px}
+  .card .best{margin-left:auto;color:var(--gold)}
+  #controls{margin-top:2.4vh;font-size:12.5px;letter-spacing:.06em;color:#ffe2b0;text-align:center;
+    background:rgba(20,10,36,.55);border:1px solid rgba(255,200,110,.25);border-radius:999px;padding:7px 18px}
+  #controls b{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-bottom-width:2px;border-radius:5px;padding:0 6px;font-weight:600}
+
+  /* pause / results */
+  .sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,6,28,.45);backdrop-filter:blur(3px)}
+  .box{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;
+    padding:28px 36px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);max-width:92vw}
+  .box h2{margin:0 0 6px;font-size:34px;letter-spacing:.05em}
+  .box .grade{font-size:96px;font-weight:800;line-height:1;
+    background:linear-gradient(180deg,#fff3d6,#ffc84d 55%,#ff7a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .box table{margin:14px auto;border-collapse:collapse;font-size:15px;color:#f3ddba}
+  .box td{padding:3px 16px;text-align:left}
+  .box td:last-child{text-align:right;color:#fff;font-weight:700}
+  .btn{pointer-events:auto;cursor:pointer;margin:8px 5px 0;font:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;
+    color:#2a1408;background:linear-gradient(180deg,#ffd97a,#ffab3c);border:none;border-radius:999px;padding:11px 26px;
+    box-shadow:0 6px 20px rgba(255,150,60,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);box-shadow:none}
+
+  /* touch controls */
+  #stick{position:fixed;left:26px;bottom:96px;width:128px;height:128px;border-radius:50%;display:none;
+    border:2px solid rgba(255,220,170,.5);background:rgba(24,16,38,.35);touch-action:none}
+  #nub{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,#ffe9bd,#ffab3c);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  #thr{position:fixed;right:30px;bottom:96px;width:44px;height:190px;border-radius:22px;display:none;
+    border:2px solid rgba(255,220,170,.5);background:rgba(24,16,38,.35);touch-action:none}
+  #thrFill{position:absolute;left:4px;right:4px;bottom:4px;height:40%;border-radius:18px;
+    background:linear-gradient(180deg,#ffd97a,#ff7a3c)}
+  body.touch #stick,body.touch #thr{display:block}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Sunfall Skies: fly a small tourer through golden rings over sunset islands"></canvas>
+<canvas id="hud"></canvas>
+
+<div id="menu">
+  <div id="title">
+    <div class="over">Golden hour &middot; Island archipelago</div>
+    <h1>SUNFALL SKIES</h1>
+    <div class="sub">落 日 群 岛 &middot; 穿 环 飞 行</div>
+  </div>
+  <div id="cards"></div>
+  <div id="controls">
+    <b>W</b>/<b>S</b> throttle &nbsp;<b>&uarr;&darr;&larr;&rarr;</b> or <b>A</b>/<b>D</b> pitch &amp; bank &nbsp;
+    drag mouse to steer &nbsp;<b>C</b> camera &nbsp;<b>P</b> pause &nbsp;<b>M</b> mute &nbsp;<b>R</b> restart
+  </div>
+</div>
+
+<div id="pause" class="sheet hidden">
+  <div class="box">
+    <h2>PAUSED</h2>
+    <div style="color:#f3ddba">The sun is holding still for you.</div>
+    <button class="btn" id="resumeBtn">Resume</button>
+    <button class="btn ghost" id="restartBtn">Restart</button>
+    <button class="btn ghost" id="quitBtn">Menu</button>
+  </div>
+</div>
+
+<div id="results" class="sheet hidden">
+  <div class="box">
+    <div class="grade" id="grade">S</div>
+    <h2 id="resultTitle">Mission complete</h2>
+    <table id="resultTable"></table>
+    <button class="btn" id="againBtn">Fly again</button>
+    <button class="btn ghost" id="menuBtn">Menu</button>
+  </div>
+</div>
+
+<div id="stick"><div id="nub"></div></div>
+<div id="thr"><div id="thrFill"></div></div>
+<p id="status" role="status" aria-live="polite"></p>
+
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
